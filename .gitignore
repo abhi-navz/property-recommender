@@ -4,7 +4,9 @@ __pycache__/
 .env
 .streamlit/secrets.toml
 
-# Kaggle data is downloaded by each user, not committed
+# Include the property dataset required by Streamlit Cloud
 data/*
-!data/.gitkeep
+!data/
+!data/properties.csv
+
 *.zip
