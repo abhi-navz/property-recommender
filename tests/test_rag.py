@@ -1,11 +1,13 @@
 """Run with: python tests/test_rag.py"""
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from preprocessing import load_clean_data  # noqa: E402
-from rag import PropertyRetriever, extract_budget, extract_configuration  # noqa: E402
+from rag import (PropertyRetriever, ask, extract_budget,  # noqa: E402
+                 extract_configuration)
 from recommender import PropertyRecommender  # noqa: E402
 
 retriever = PropertyRetriever(PropertyRecommender(load_clean_data()))
@@ -40,6 +42,33 @@ def test_locality():
 def test_unknown_city_returns_nothing():
     result = retriever.retrieve("2 BHK in Noida under 80 lakh")
     assert result["listings"].empty and result["message"]
+
+
+class FakeGroq:
+    """Stands in for Groq, so tests need no API key or internet."""
+
+    def __init__(self):
+        self.calls = []
+        self.chat = SimpleNamespace(completions=self)
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        message = SimpleNamespace(content="fake answer")
+        return SimpleNamespace(choices=[SimpleNamespace(message=message)])
+
+
+def test_llm_receives_retrieved_listings():
+    client = FakeGroq()
+    result = ask(retriever, "2 BHK in Pune under 80 lakh", client)
+    prompt = client.calls[0]["messages"][1]["content"]
+    assert result["answer"] == "fake answer"
+    assert result["listings"].iloc[0]["Price"] in prompt
+
+
+def test_llm_not_called_without_listings():
+    client = FakeGroq()
+    result = ask(retriever, "2 BHK in Noida", client)
+    assert not client.calls and result["answer"] == result["message"]
 
 
 if __name__ == "__main__":
