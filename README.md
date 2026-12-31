@@ -28,7 +28,7 @@ natural-language questions about them.
 
 ## Setup
 
-    git clone https://github.com/YOUR_USERNAME/property-recommender.git
+    git clone https://github.com/abhi-navz/property-recommender.git
     cd property-recommender
     python -m venv .venv
     .venv\Scripts\activate          # Windows
