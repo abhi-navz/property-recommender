@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+
+# Kaggle data is downloaded by each user, not committed
+data/*
+!data/.gitkeep
