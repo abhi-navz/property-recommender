@@ -7,3 +7,4 @@ __pycache__/
 # Kaggle data is downloaded by each user, not committed
 data/*
 !data/.gitkeep
+*.zip
